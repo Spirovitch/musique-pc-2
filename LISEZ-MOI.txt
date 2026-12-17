@@ -1,0 +1,64 @@
+MUSIQUE POUR PC (application web)
+=================================
+
+A. UTILISATION SIMPLE (sans installation)
+-----------------------------------------
+1. Dézippe ce dossier (par exemple dans C:\Musique-PC).
+2. Clic droit sur index.html > "Ouvrir avec" > Microsoft Edge.
+   (Pas Firefox : il ne sait pas lire tes dossiers.)
+3. Réglages > "Choisir mon dossier de musique".
+   Si Edge refuse un dossier (Documents, Téléchargements, Bureau...),
+   choisis un sous-dossier.
+4. Réglages > "Choisir le dossier de synchronisation" : le dossier
+   "Musique-sync" de ton Google Drive (un sous-dossier de "Mon Drive").
+
+Dans ce mode, Edge te redemande d'autoriser l'accès à tes dossiers à
+chaque démarrage (bouton "Autoriser" en haut de la page).
+
+
+B. NE PLUS AUTORISER L'ACCÈS À CHAQUE DÉMARRAGE
+-----------------------------------------------
+Edge ne retient durablement l'autorisation que pour une application
+INSTALLÉE depuis un site web. Il faut donc publier l'app sur GitHub Pages
+(gratuit), puis l'installer.
+
+Avant de commencer, SAUVEGARDE tes données : ouvre l'app actuelle (mode A,
+avec la nouvelle version de ces fichiers) et vérifie dans Réglages que la
+synchronisation fonctionne. Les fichiers stats-pc.json et playlists-pc.json
+doivent apparaître dans ton dossier Google Drive : ce sont tes sauvegardes.
+
+1. GitHub Desktop > File > New repository...
+   - Name : musique-pc
+   - Choisis un dossier local, puis "Create repository".
+2. Copie dans ce dossier : index.html, style.css, app.js, stats-logic.js,
+   manifest.webmanifest, sw.js et le dossier "icons".
+3. Dans GitHub Desktop : écris "App PC" dans Summary, "Commit to main",
+   puis "Publish repository".
+   IMPORTANT : décoche "Keep this code private" (GitHub Pages gratuit
+   demande un dépôt public ; il n'y a rien de secret dans ces fichiers,
+   et personne d'autre ne peut accéder à ta musique).
+4. Sur github.com, ouvre le dépôt > Settings > Pages :
+   "Build and deployment" > Source : "Deploy from a branch" >
+   Branch : main, dossier : / (root) > Save.
+5. Après 1 à 2 minutes, l'adresse apparaît en haut de la page, de la forme
+   https://TON-IDENTIFIANT.github.io/musique-pc/
+   Ouvre-la dans Edge.
+6. Installe l'app : menu ... d'Edge > Applications >
+   "Installer ce site en tant qu'application" > Installer.
+   Elle apparaît ensuite dans le menu Démarrer avec l'icône du vinyle.
+7. Lance l'app installée, puis :
+   - Réglages > choisis de nouveau ton dossier de musique (l'analyse se
+     refait une fois) et ton dossier de synchronisation ;
+   - une bannière "Une sauvegarde... a été trouvée" apparaît : clique sur
+     "Restaurer" pour retrouver tes stats et tes playlists ;
+   - si Edge propose "Autoriser à chaque visite", choisis cette option.
+8. Arrête ensuite d'utiliser l'ancienne version (fichier index.html local),
+   pour ne pas avoir deux versions qui écrivent dans les mêmes fichiers.
+
+Mises à jour : remplace les fichiers dans le dossier du dépôt, puis
+"Commit to main" et "Push origin" dans GitHub Desktop. L'app installée se
+met à jour toute seule au lancement suivant (relance-la une fois ou deux).
+
+
+Touches : Espace = lecture / pause. Les touches multimédia du clavier
+fonctionnent aussi.

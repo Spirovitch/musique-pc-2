@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Musique</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-64.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <nav id="sidebar">
+      <div class="brand">Musique</div>
+      <button class="nav" data-nav="library">Bibliothèque</button>
+      <button class="nav" data-nav="search">Recherche</button>
+      <button class="nav" data-nav="playlists">Playlists</button>
+      <button class="nav" data-nav="stats">Statistiques</button>
+      <div class="spacer"></div>
+      <button class="nav" data-nav="settings">Réglages</button>
+    </nav>
+
+    <main id="main"></main>
+
+    <footer id="player">
+      <div class="np" id="npInfo"></div>
+      <div class="controls">
+        <div class="buttons">
+          <button id="btnShuffle" class="ctl" data-action="shuffle" title="Aléatoire"></button>
+          <button id="btnPrev" class="ctl" data-action="prev" title="Précédent"></button>
+          <button id="btnPlay" class="ctl big" data-action="toggle-play" title="Lecture / pause"></button>
+          <button id="btnNext" class="ctl" data-action="next" title="Suivant"></button>
+          <button id="btnRepeat" class="ctl" data-action="repeat" title="Répétition"></button>
+        </div>
+        <div class="seek">
+          <span id="timeNow">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0">
+          <span id="timeTotal">0:00</span>
+        </div>
+      </div>
+      <div class="extra">
+        <button id="btnQueue" class="ctl" data-action="queue" title="File d'attente"></button>
+        <input id="volume" type="range" min="0" max="100" value="100" title="Volume">
+      </div>
+    </footer>
+  </div>
+
+  <div id="popup" hidden></div>
+  <div id="modal" hidden></div>
+  <div id="toast"></div>
+  <audio id="audio" preload="auto"></audio>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+  <script src="stats-logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
