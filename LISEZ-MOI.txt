@@ -60,5 +60,14 @@ Mises à jour : remplace les fichiers dans le dossier du dépôt, puis
 met à jour toute seule au lancement suivant (relance-la une fois ou deux).
 
 
+C. MINI-LECTEUR FLOTTANT
+------------------------
+Le bouton "Mini-lecteur" (à droite de la barre de lecture, à côté de
+"File d'attente") ouvre une petite fenêtre toujours visible au-dessus des
+autres : pochette, titre, précédent / lecture-pause / suivant. Clique
+dessus une seconde fois (ou ferme la fenêtre) pour la retirer.
+Les touches multimédia du clavier restent aussi utilisables.
+
+
 Touches : Espace = lecture / pause. Les touches multimédia du clavier
 fonctionnent aussi.

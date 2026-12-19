@@ -13,6 +13,7 @@
   <div id="app">
     <nav id="sidebar">
       <div class="brand">Musique</div>
+      <button class="nav" data-nav="home">Accueil</button>
       <button class="nav" data-nav="library">Bibliothèque</button>
       <button class="nav" data-nav="search">Recherche</button>
       <button class="nav" data-nav="playlists">Playlists</button>
@@ -40,6 +41,7 @@
         </div>
       </div>
       <div class="extra">
+        <button id="btnMini" class="ctl" data-action="mini" title="Mini-lecteur flottant"></button>
         <button id="btnQueue" class="ctl" data-action="queue" title="File d'attente"></button>
         <input id="volume" type="range" min="0" max="100" value="100" title="Volume">
       </div>

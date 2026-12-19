@@ -22,6 +22,7 @@ const ICONS = {
   queue: 'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',
   more: 'M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
   back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  pip: 'M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z',
   note: 'M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z',
 };
 
@@ -137,7 +138,8 @@ const state = {
   musicHandle: null,
   syncHandle: null,
   perm: { music: 'none', sync: 'none' },
-  nav: { view: 'library', libTab: 'titres', detail: null, query: '', stack: [] },
+  nav: { view: 'home', libTab: 'titres', detail: null, query: '', stack: [] },
+  recent: [], // derniers morceaux écoutés (identifiants)
   scan: null,
   stats: { days: {}, info: {} },
   phoneStats: null,
@@ -537,6 +539,7 @@ async function loadAndPlay(track) {
     player.lastT = null;
     player.played = 0;
     player.counted = false;
+    markRecent(track);
     updatePlayerBar();
     markCurrent();
     updateMediaSession(track);
@@ -545,6 +548,11 @@ async function loadAndPlay(track) {
     if (token !== player.token) return;
     toast(`Impossible de lire « ${track.title} » : ${error.message}`);
   }
+}
+
+function markRecent(track) {
+  state.recent = [track.id, ...state.recent.filter((id) => id !== track.id)].slice(0, 30);
+  idb.set('kv', 'recent', state.recent).catch(() => {});
 }
 
 function queueIndex() {
@@ -935,6 +943,7 @@ function render({ keepScroll = false } = {}) {
 
   let html;
   if (state.nav.detail) html = renderDetail();
+  else if (state.nav.view === 'home') html = renderHome();
   else if (state.nav.view === 'library') html = renderLibrary();
   else if (state.nav.view === 'search') html = renderSearch();
   else if (state.nav.view === 'playlists') html = renderPlaylists();
@@ -948,6 +957,72 @@ function render({ keepScroll = false } = {}) {
     const input = $('#searchInput');
     if (input) input.focus();
   }
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return 'Bonjour';
+  if (hour >= 12 && hour < 18) return 'Bon après-midi';
+  return 'Bonsoir';
+}
+
+function hCard(attrs, coverKey, title, subtitle, extraClass = '') {
+  return `<div class="hcard ${extraClass}" ${attrs}>
+    ${coverHtml(coverKey, '', extraClass)}<div class="name">${esc(title)}</div>${subtitle ? `<div class="sub">${esc(subtitle)}</div>` : ''}</div>`;
+}
+
+function renderHome() {
+  if (state.tracks.length === 0) {
+    return `<h1>${greeting()}</h1>
+      <div class="empty">
+        <p>Bienvenue ! Choisis le dossier qui contient ta musique pour remplir ton accueil.</p>
+        <button class="btn primary" data-action="choose-music">Choisir mon dossier de musique</button>
+      </div>`;
+  }
+
+  let html = `<h1>${greeting()}</h1>`;
+
+  // Raccourcis vers les playlists
+  const playlists = state.playlists.slice(0, 6);
+  if (playlists.length) {
+    html += `<div class="shortcuts">${playlists
+      .map((p) => {
+        const tracks = playlistTracks(p);
+        return `<div class="shortcut" data-action="open-detail" data-type="playlist" data-key="${esc(p.id)}">
+          ${coverHtml(firstCover(tracks), '')}<div class="name">${esc(p.name)}</div></div>`;
+      })
+      .join('')}</div>`;
+  }
+
+  // Écoutés récemment
+  const recent = state.recent.map((id) => state.trackById.get(id)).filter(Boolean);
+  if (recent.length) {
+    const token = registerList(recent);
+    html += `<h2>Écoutés récemment</h2><div class="hrow" data-list="${token}">${recent
+      .slice(0, 15)
+      .map((t) => hCard(`data-action="play-track" data-id="${esc(t.id)}"`, t.coverKey, t.title, t.artist))
+      .join('')}</div>`;
+  }
+
+  // Artistes préférés (d'après les statistiques), sinon les premiers artistes de la bibliothèque
+  const allArtists = getArtists();
+  const byName = new Map(allArtists.map((a) => [SL.normalize(a.name), a]));
+  const favorites = SL.summarize(state.stats, 'all').artists.map((e) => byName.get(SL.normalize(e.id))).filter(Boolean);
+  const artists = (favorites.length ? favorites : allArtists).slice(0, 12);
+  if (artists.length) {
+    html += `<h2>${favorites.length ? 'Tes artistes préférés' : 'Artistes'}</h2><div class="hrow">${artists
+      .map((a) => hCard(`data-action="open-detail" data-type="artist" data-key="${esc(a.name)}"`, a.coverKey, a.name, countText(a.tracks.length), 'round'))
+      .join('')}</div>`;
+  }
+
+  // Albums
+  const albums = getAlbums().slice(0, 12);
+  if (albums.length) {
+    html += `<h2>Tes albums</h2><div class="hrow">${albums
+      .map((a) => hCard(`data-action="open-detail" data-type="album" data-key="${esc(a.name)}"`, a.coverKey, a.name, a.artist))
+      .join('')}</div>`;
+  }
+  return html;
 }
 
 function renderLibrary() {
@@ -1269,6 +1344,7 @@ function updatePlayerBar() {
   $('#btnRepeat').classList.toggle('on', player.repeat !== 'off');
   $('#btnRepeat').innerHTML = icon('repeat', 22, player.repeat === 'one' ? '<text x="12" y="15.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor">1</text>' : '');
   updateProgressUI();
+  updateMiniPlayer();
 }
 
 function updateProgressUI() {
@@ -1284,7 +1360,80 @@ function initPlayerBar() {
   $('#btnPrev').innerHTML = icon('prev');
   $('#btnNext').innerHTML = icon('next');
   $('#btnQueue').innerHTML = icon('queue');
+  $('#btnMini').innerHTML = icon('pip');
   updatePlayerBar();
+}
+
+/* ---------- Mini-lecteur flottant ---------- */
+let pipWindow = null;
+
+const MINI_CSS = `
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow: hidden;
+    background: linear-gradient(135deg, #000 0%, #000 25%, #5c080d 100%); }
+  .mini { display: flex; align-items: center; gap: 14px; height: 100%; padding: 12px 14px; }
+  .cover { width: 86px; height: 86px; border-radius: 8px; background: #2a2a2a center/cover; flex-shrink: 0; }
+  .info { min-width: 0; flex: 1; }
+  .title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .artist { font-size: 12px; color: rgba(255,255,255,.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; }
+  .buttons { display: flex; align-items: center; gap: 8px; }
+  button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: rgba(255,255,255,.8); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; }
+  button:hover { color: #fff; background: rgba(255,255,255,.12); }
+  button.big { width: 44px; height: 44px; background: #fff; color: #000; }
+  button.big:hover { background: #fff; color: #000; transform: scale(1.06); }
+`;
+
+async function toggleMiniPlayer() {
+  if (pipWindow) {
+    pipWindow.close();
+    return;
+  }
+  if (!('documentPictureInPicture' in window)) {
+    toast("Le mini-lecteur n'est pas disponible dans cette version d'Edge.");
+    return;
+  }
+  try {
+    pipWindow = await window.documentPictureInPicture.requestWindow({ width: 380, height: 130 });
+  } catch (error) {
+    pipWindow = null;
+    toast(`Impossible d'ouvrir le mini-lecteur : ${error.message}`);
+    return;
+  }
+  const doc = pipWindow.document;
+  doc.title = 'Musique';
+  const style = doc.createElement('style');
+  style.textContent = MINI_CSS;
+  doc.head.append(style);
+  doc.body.innerHTML = `<div class="mini">
+    <div class="cover" id="miniCover"></div>
+    <div class="info">
+      <div class="title" id="miniTitle"></div>
+      <div class="artist" id="miniArtist"></div>
+      <div class="buttons">
+        <button id="miniPrev" title="Précédent">${icon('prev')}</button>
+        <button id="miniPlay" class="big" title="Lecture / pause"></button>
+        <button id="miniNext" title="Suivant">${icon('next')}</button>
+      </div>
+    </div></div>`;
+  doc.getElementById('miniPrev').addEventListener('click', () => previousTrack());
+  doc.getElementById('miniPlay').addEventListener('click', () => togglePlay());
+  doc.getElementById('miniNext').addEventListener('click', () => nextTrack());
+  pipWindow.addEventListener('pagehide', () => {
+    pipWindow = null;
+  });
+  updateMiniPlayer();
+}
+
+function updateMiniPlayer() {
+  if (!pipWindow) return;
+  const doc = pipWindow.document;
+  const track = player.current;
+  const cover = track && track.coverKey ? state.covers.get(track.coverKey) : null;
+  doc.getElementById('miniCover').style.backgroundImage = cover ? `url('${cover}')` : 'none';
+  doc.getElementById('miniTitle').textContent = track ? track.title : 'Aucun morceau en cours';
+  doc.getElementById('miniArtist').textContent = track ? track.artist : '';
+  doc.getElementById('miniPlay').innerHTML = icon(audio.paused ? 'play' : 'pause', 24);
 }
 
 /* ---------- Menus et fenêtres ---------- */
@@ -1645,6 +1794,9 @@ async function onClick(event) {
     case 'queue':
       renderQueueModal();
       break;
+    case 'mini':
+      toggleMiniPlayer();
+      break;
     case 'close-modal':
       closeModal();
       break;
@@ -1742,6 +1894,7 @@ async function boot() {
     rebuildTrackIndex();
     await loadCovers();
     state.playlists = (await idb.get('kv', 'playlists')) || [];
+    state.recent = (await idb.get('kv', 'recent')) || [];
     state.stats = (await idb.get('kv', 'stats')) || { days: {}, info: {} };
     const phone = await idb.get('kv', 'phoneStats');
     if (phone) {

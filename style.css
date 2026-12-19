@@ -251,3 +251,17 @@ input[type="range"] { accent-color: var(--accent); }
 .add-row.disabled .check { border-color: transparent; color: var(--muted); }
 .modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
 .btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Accueil */
+.hrow { display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 12px; }
+.hcard { width: 150px; flex-shrink: 0; cursor: pointer; padding: 8px; border-radius: 10px; }
+.hcard:hover { background: var(--surface); }
+.hcard .cover { width: 100%; aspect-ratio: 1; height: auto; margin-bottom: 8px; }
+.hcard .name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcard .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hcard.round .name, .hcard.round .sub { text-align: center; }
+.shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.shortcut { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 8px; overflow: hidden; cursor: pointer; padding-right: 10px; }
+.shortcut:hover { background: var(--surface-2); }
+.shortcut .cover { width: 56px; height: 56px; border-radius: 0; }
+.shortcut .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

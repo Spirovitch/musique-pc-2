@@ -1,7 +1,7 @@
 'use strict';
 // Garde l'app disponible hors connexion : on essaie toujours le réseau d'abord (pour les mises à jour),
 // puis la copie enregistrée si le réseau est absent.
-const CACHE = 'musique-v1';
+const CACHE = 'musique-v2';
 const FILES = [
   './', './index.html', './style.css', './app.js', './stats-logic.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
